@@ -266,8 +266,8 @@ header button.dark{background:var(--ink);color:#fff}
 <div class="modal" id="m-pic"><div class="panel pic"><button class="close" type="button" data-back>Back</button>
   <h2>Your picture is ready</h2>
   <img id="picImg" alt="Your 2027 result card">
-  <div class="share"><a id="post" href="#" target="_blank" rel="noopener">Post on X</a><button id="copy" type="button">Copy text</button><span id="copied"></span></div>
-  <small>Long-press or right-click the picture to save it, then attach it to your post.</small>
+  <div class="share"><a id="post" href="#" target="_blank" rel="noopener">Post on X</a><a id="dl" href="#" download="my-2027-ends.png">Download picture</a><button id="copy" type="button">Copy text</button><span id="copied"></span></div>
+  <small>Download the picture, then attach it to your post.</small>
 </div></div>
 <div class="modal" id="m-how"><div class="panel how"><button class="close" type="button" data-close>Close</button><h2>How it's counted</h2><ol>
 <li><b>Observed exposure</b> for 756 US jobs comes from Anthropic's Economic Index: the share of each job's tasks that already shows up being done in real Claude conversations, weighted by how much each task matters (December 2026 update).</li>
@@ -307,6 +307,7 @@ header button.dark{background:#fff;color:#141414}
 .tk.a{border-color:#000}
 .share a{background:var(--pink);color:#141414;border-color:#000;box-shadow:3px 3px 0 #000}
 .share button{border-color:#000;box-shadow:3px 3px 0 #000}
+#dl{background:#7b3cff!important;color:#fff!important}
 .panel{color:#141414;box-shadow:10px 10px 0 #000;--soft:#5b5b5b}
 .src{background:linear-gradient(rgba(18,8,31,0),#12081f 40%);padding-top:22px!important}
 .panel .lead{color:#5b5b5b}
@@ -631,6 +632,10 @@ function card(r,endS,keep){const c=document.createElement('canvas');c.width=1200
   x.font='600 18px Inter,sans-serif';x.fillText('Anthropic Economic Index + BLS wages',580,605);
   return c.toDataURL('image/png')}
 $('postRes').addEventListener('click',e=>{e.stopPropagation();if(!CUR)return;$('picImg').src=card(CUR.r,CUR.endS,CUR.keep);openM('m-pic')});
+$('dl').addEventListener('click',async e=>{e.stopPropagation();const u=$('picImg').src;if(!u)return;
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){e.preventDefault();const bl=await (await fetch(u)).blob();const f=new File([bl],'my-2027-ends.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+ const a=document.createElement('a');a.href=u;a.download='my-2027-ends.png';document.body.appendChild(a);a.click();a.remove();return}}catch(err){if(err&&err.name==='AbortError')return}
+ $('dl').href=u});
 let unlocked=false;try{unlocked=localStorage.getItem('f27')==='1'}catch(e){}
 if(unlocked)$('wLock').classList.remove('locked');
 $('showAll').addEventListener('click',e=>{e.stopPropagation();$('m-follow').classList.add('on')});
