@@ -191,6 +191,7 @@ header button.dark{background:var(--ink);color:#fff}
       <div hidden><span id="rj"></span><span id="fd"></span><span id="fm"></span><span id="fmp"></span><span id="fe"></span><span id="pLeft"></span><span id="pAi"></span></div>
     </div>
   </div>
+  <div id="repin"></div>
 </section>
 
 <style>
@@ -272,6 +273,10 @@ header button.dark{background:var(--ink);color:#fff}
 .tl h3{font:800 22px "Archivo Black",Inter,sans-serif!important;line-height:1.15}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:26px}.sj{grid-template-columns:minmax(0,1fr) 96px;row-gap:6px}.sj>button{grid-column:1/-1}}
 .cmp input{background:#fff!important;color:#141414!important}.tl{margin-top:22px}
+#m-rep.inl{position:relative;inset:auto;z-index:1;opacity:1;pointer-events:auto;background:none;display:block;padding:10px 36px 70px;max-width:1440px;margin:0 auto;box-sizing:border-box}
+#m-rep.inl .panel{max-height:none;overflow:visible;width:100%;box-sizing:border-box;padding:30px 34px 24px}
+#m-rep.inl .panel h2{padding-right:0}
+@media(max-width:600px){#m-rep.inl{padding:6px 12px 50px}#m-rep.inl .panel{padding:22px 18px 18px}}
 </style>
 <div class="modal" id="m-rep"><div class="panel rep"><button class="close" type="button" data-back>Back</button>
   <h2 id="rpT"></h2>
@@ -603,7 +608,7 @@ function show(r){
   $('post').href='https://x.com/intent/post?text='+encodeURIComponent(txt);
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied'}catch(e){$('copied').textContent=txt}};
   $('copied').textContent='';
-  CUR={r,endS,keep};
+  CUR={r,endS,keep};fillReport();$('res').scrollTop=0;
 
 }
 $('q').addEventListener('input',sug);
@@ -623,7 +628,7 @@ let CUR=null;
 function openM(id){const m=$(id);m.classList.add('on');m.setAttribute('aria-hidden','false');m.querySelector('.panel').scrollTop=0}
 function shutM(id){$(id).classList.remove('on')}
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.closest('.modal').classList.remove('on')}));
-['m-rep','m-pic'].forEach(id=>$(id).addEventListener('click',e=>{e.stopPropagation();if(e.target.id===id)shutM(id);const c=e.target.closest('button[data-c]');if(c){const r=DATA.find(x=>x.c===c.dataset.c);if(r){shutM(id);show(r)}}}));
+['m-rep','m-pic'].forEach(id=>$(id).addEventListener('click',e=>{e.stopPropagation();if(e.target.id===id&&id!=='m-rep')shutM(id);const c=e.target.closest('button[data-c]');if(c){const r=DATA.find(x=>x.c===c.dataset.c);if(r){if(id!=='m-rep')shutM(id);show(r)}}}));
 function planB(r){const g=r.c.slice(0,2);const pool=DATA.filter(x=>x.emp>=30000&&x.w&&x.c!==r.c&&x.d<=Math.max(8,r.d*.4));
   return pool.filter(x=>x.c.slice(0,2)===g&&x.w>=(r.w||0)*.8).sort((a,b)=>b.w-a.w)[0]||pool.filter(x=>x.w>=(r.w||0)).sort((a,b)=>a.d-b.d||b.w-a.w)[0]||pool.sort((a,b)=>b.w-a.w)[0]}
 let REP=null,repId=0;function loadRep(){return REP?Promise.resolve(REP):fetch('rep.json').then(x=>x.json()).then(j=>REP=j)}
@@ -647,7 +652,7 @@ function fillRep(r,o){const t=o.t||[],ai=t.filter(x=>x[1]),hu=t.filter(x=>!x[1])
   $('rpPay').innerHTML=p.map(x=>`<p>${x}</p>`).join('')}
 $('rpQ').addEventListener('input',e=>{const q=e.target.value.trim();$('rpSug').innerHTML=q.length<2?'':find(q).slice(0,6).map(x=>`<button type="button" data-c="${x.c}">${esc(x.t)}</button>`).join('')});
 $('rpQ').addEventListener('click',e=>e.stopPropagation());
-$('seeRep').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!CUR)return;const {r,endS}=CUR;
+function fillReport(){if(!CUR)return;const {r,endS}=CUR;
   $('rpT').textContent=`${r.t}: the full report`;
   const lvl=r.x>=.5?'Very high':r.x>=.3?'High':r.x>=.1?'Medium':'Low';
   $('rpS').innerHTML=[[`${Math.round(r.x*100)}%`,'of the job AI already does'],[lvl,'AI exposure'],[r.w?money(r.w):'n/a','median pay'],[r.emp?r.emp.toLocaleString('en-US'):'n/a','people in this job in the US'],[endS,'your 2027 ends']].map(([a,b])=>`<div class="st"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
@@ -660,7 +665,9 @@ $('seeRep').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
   $('rpQ').value='';$('rpSug').innerHTML='';
   const rs=$('rpS');rs.innerHTML=[[`${Math.round(r.x*100)}%`,'of the job AI already does'],[endS,'your 2027 ends'],[r.w?money(r.w):'n/a','median pay'],[r.emp?r.emp.toLocaleString('en-US'):'n/a','people in this job in the US'],['...','openings a year']].map(([a,b])=>`<div class="st"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
   const myId=++repId;loadRep().then(R=>{if(myId!==repId)return;fillRep(r,R[r.c]||{})}).catch(()=>{$('rpA1').textContent='Could not load the task list.'});
-  openM('m-rep')});
+  }
+$('seeRep').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('m-rep').scrollIntoView({behavior:'smooth',block:'start'})});
+{const m=$('m-rep');const b=m.querySelector('.close');if(b)b.remove();$('repin').appendChild(m);m.classList.add('on','inl')}
 function card(r,endS,keep){const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');
   x.fillStyle='#12081f';x.fillRect(0,0,1200,675);
   for(const [cx,cy,rr,col] of [[290,330,520,'123,60,255,.55'],[1100,80,420,'255,90,180,.45']]){const g=x.createRadialGradient(cx,cy,20,cx,cy,rr);g.addColorStop(0,`rgba(${col})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1200,675)}
