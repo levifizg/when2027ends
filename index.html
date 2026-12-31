@@ -597,7 +597,7 @@ function show(r){
   $('rl').innerHTML=r.d?`<b id="cu1">0</b> of your 250 workdays are AI's. That is <b id="cu2">${r.m!=null?'$0':'part'}</b> of a ${r.w?money(r.w):'n/a'} salary.`:`0 of your 250 workdays are AI's.`;
   $('rtag').textContent=r.t;
   $('rlinks').innerHTML=CHIPS.filter(([l,c])=>c!==r.c).slice(0,8).map(([l,c])=>`<button type="button" data-c="${c}">${l}</button>`).join('');
-  const sf=DATA.filter(x=>x.c!==r.c&&x.emp>=30000&&x.w&&x.d<Math.max(10,r.d*.55)&&x.w>(r.w||0)).sort((a,b)=>(a.c.slice(0,2)===r.c.slice(0,2)?0:1)-(b.c.slice(0,2)===r.c.slice(0,2)?0:1)||a.d-b.d||b.w-a.w).slice(0,3);
+  const sf=DATA.filter(x=>x.c!==r.c&&x.emp>=30000&&x.w&&x.d<Math.max(10,r.d*.55)&&x.w>(r.w||0)).sort((a,b)=>(a.w>(r.w||0)*2?1:0)-(b.w>(r.w||0)*2?1:0)||(a.c.slice(0,2)===r.c.slice(0,2)?0:1)-(b.c.slice(0,2)===r.c.slice(0,2)?0:1)||a.d-b.d||b.w-a.w).slice(0,3);
   $('rsf').innerHTML=sf.length?sf.map(x=>`<li><button type="button" data-c="${x.c}">${esc(x.t)}</button><em>${x.d} days, ${money(x.w)}</em></li>`).join(''):'<li>You are already in one of the safest jobs.</li>';
   countUp(r);
   $('fmp').textContent=r.w?`of a ${money(r.w)} median salary pays for that work`:'no BLS median wage published for this job';
@@ -630,8 +630,8 @@ function shutM(id){$(id).classList.remove('on')}
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.closest('.modal').classList.remove('on')}));
 ['m-rep','m-pic'].forEach(id=>$(id).addEventListener('click',e=>{e.stopPropagation();if(e.target.id===id&&id!=='m-rep')shutM(id);const c=e.target.closest('button[data-c]');if(c){const r=DATA.find(x=>x.c===c.dataset.c);if(r){if(id!=='m-rep')shutM(id);show(r)}}}));
 function planB(r){const g=r.c.slice(0,2);const pool=DATA.filter(x=>x.emp>=30000&&x.w&&x.c!==r.c&&x.d<=Math.max(8,r.d*.4));
-  return pool.filter(x=>x.c.slice(0,2)===g&&x.w>=(r.w||0)*.8).sort((a,b)=>b.w-a.w)[0]||pool.filter(x=>x.w>=(r.w||0)).sort((a,b)=>a.d-b.d||b.w-a.w)[0]||pool.sort((a,b)=>b.w-a.w)[0]}
-let REP=null,repId=0;function loadRep(){return REP?Promise.resolve(REP):fetch('rep.json').then(x=>x.json()).then(j=>REP=j)}
+  return pool.filter(x=>x.c.slice(0,2)===g&&x.w>=(r.w||0)*.8&&x.w<=(r.w||1e9)*2).sort((a,b)=>b.w-a.w)[0]||pool.filter(x=>x.c.slice(0,2)===g&&x.w>=(r.w||0)*.8).sort((a,b)=>a.w-b.w)[0]||pool.filter(x=>x.w>=(r.w||0)).sort((a,b)=>a.d-b.d||b.w-a.w)[0]||pool.sort((a,b)=>b.w-a.w)[0]}
+let REP=null,repId=0;function loadRep(){return REP?Promise.resolve(REP):fetch('rep.json?v=2').then(x=>x.json()).then(j=>REP=j)}
 const HUMN=['Making the final call','Coming up with new ideas','Building trust with people','Caring for people','Leading and coordinating others','Physical work'];
 function imL(v){return v>=4?'Vital':v>=3.5?'Very important':v>=3?'Important':v>=2.5?'Somewhat important':'Minor'}
 function fillRep(r,o){const t=o.t||[],ai=t.filter(x=>x[1]),hu=t.filter(x=>!x[1]);
@@ -660,7 +660,7 @@ function fillReport(){if(!CUR)return;const {r,endS}=CUR;
   $('rpP').innerHTML=`<div><b>Hand this to AI first</b>${esc(r.ai[0]?cut(r.ai[0]):('AI barely touches your tasks yet. Keep doing what you do.'))}</div><div><b>Get known for this</b>${esc(r.hu[0]?cut(r.hu[0]):('Every task shows some AI use. Be the one who checks the AI\'s work.'))}</div><div><b>Keep a plan B</b>${pb?`<button type="button" data-c="${pb.c}">${esc(pb.t)}</button>: ${money(pb.w)} median pay, ${pb.d} AI days.`:'No close match found.'}</div>`;
   $('rpG').innerHTML=`AI already does ${Math.round(r.x*100)}% of this job, weighted by how much each task matters<div class="bar"><i style="width:${(r.x*100).toFixed(1)}%"></i></div>`;
   $('rpA1').textContent='Loading tasks...';$('rpA').innerHTML='';$('rpH1').textContent='';$('rpH').innerHTML='';$('rpMore').hidden=true;$('rpHum').innerHTML='';$('rpPay').innerHTML='';
-  const sf=DATA.filter(x=>x.c!==r.c&&x.emp>=30000&&x.w&&x.d<Math.max(10,r.d*.55)&&x.w>(r.w||0)).sort((a,b)=>(a.c.slice(0,2)===r.c.slice(0,2)?0:1)-(b.c.slice(0,2)===r.c.slice(0,2)?0:1)||a.d-b.d||b.w-a.w).slice(0,6);
+  const sf=DATA.filter(x=>x.c!==r.c&&x.emp>=30000&&x.w&&x.d<Math.max(10,r.d*.55)&&x.w>(r.w||0)).sort((a,b)=>(a.w>(r.w||0)*2?1:0)-(b.w>(r.w||0)*2?1:0)||(a.c.slice(0,2)===r.c.slice(0,2)?0:1)-(b.c.slice(0,2)===r.c.slice(0,2)?0:1)||a.d-b.d||b.w-a.w).slice(0,6);
   $('rpSafe').innerHTML=sf.length?sf.map(x=>`<div class="sj"><button type="button" data-c="${x.c}">${esc(x.t)}</button><div><div class="bar"><i style="width:${Math.max(2,x.d/250*100).toFixed(1)}%"></i></div><small>${x.d} AI days</small></div><span>${money(x.w)}</span></div>`).join(''):'<p class="sub">This is already one of the safest jobs for its pay.</p>';
   $('rpQ').value='';$('rpSug').innerHTML='';
   const rs=$('rpS');rs.innerHTML=[[`${Math.round(r.x*100)}%`,'of the job AI already does'],[endS,'your 2027 ends'],[r.w?money(r.w):'n/a','median pay'],[r.emp?r.emp.toLocaleString('en-US'):'n/a','people in this job in the US'],['...','openings a year']].map(([a,b])=>`<div class="st"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
@@ -700,7 +700,7 @@ $('fBtn').addEventListener('click',e=>{e.stopPropagation();setTimeout(()=>{$('wL
 document.addEventListener('click',e=>{if(!e.target.closest('.tag'))$('sug').hidden=true});
 
 function rowsBar(list){return list.map(r=>`<button class="row" type="button" data-c="${r.c}"><span class="nm">${esc(r.t)}</span><span class="bar"><i style="width:${(r.d/N*100).toFixed(1)}%"></i></span><span class="v">${r.d} days</span></button>`).join('')}
-fetch('data.json').then(r=>r.json()).then(d=>{
+fetch('data.json?v=2').then(r=>r.json()).then(d=>{
   DATA=d;
   const big=d.filter(r=>r.emp>=50000&&r.w);
   $('rRisk').innerHTML=rowsBar([...big].sort((a,b)=>b.d-a.d).slice(0,12));
