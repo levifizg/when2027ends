@@ -255,13 +255,36 @@ header button.dark{background:var(--ink);color:#fff}
 .pic .share{margin-top:0}
 .pic small{display:block;color:var(--soft);font-size:13px;margin-top:10px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.plan .cols,.lists2{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin-top:34px}
+.two h3{font:800 22px "Archivo Black",Inter,sans-serif;margin:0 0 6px;line-height:1.15}
+.two .sub{margin:0 0 14px;font-size:13px;color:#c9b8e8}
+.hb{margin:0 0 14px}.hb div{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:6px}.hb div em{font-style:normal;color:#ffb3dc}
+.hb .bar{height:12px}
+#rpPay p{margin:0 0 12px;font-size:16px;line-height:1.5;color:#efe7ff}#rpPay b{color:#fff}
+.sj{display:grid;grid-template-columns:minmax(0,1fr) 90px 92px;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed rgba(255,255,255,.18)}
+.sj button{all:unset;cursor:pointer;font-weight:800;font-size:15px;line-height:1.3}.sj button:hover{text-decoration:underline}
+.sj .bar{height:9px}.sj .bar i{background:linear-gradient(90deg,#3ddc97,#6ee7ff)!important}.sj span{font-weight:800;color:#3ddc97;text-align:right;font-size:14px}
+.sj small{display:block;font-size:11px;color:#c9b8e8;margin-top:3px;font-weight:600}
+.cmp{position:relative}.cmp input{width:100%;box-sizing:border-box;min-height:54px;border:3px solid #000;border-radius:14px;padding:0 16px;font:700 17px Inter,sans-serif;box-shadow:4px 4px 0 #000}
+#rpSug{display:flex;flex-direction:column;margin-top:8px}#rpSug button{all:unset;cursor:pointer;padding:9px 4px;border-top:1px dashed rgba(255,255,255,.18);font-weight:700;font-size:15px}#rpSug button:hover{color:#ff5fb0}
+.more{all:unset;cursor:pointer;margin-top:10px;font-weight:800;text-decoration:underline;color:#ffb3dc}
+.srcs{margin:30px 0 0;font-size:12px;color:#a996cc}
+.tl h3{font:800 22px "Archivo Black",Inter,sans-serif!important;line-height:1.15}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:26px}.sj{grid-template-columns:minmax(0,1fr) 96px;row-gap:6px}.sj>button{grid-column:1/-1}}
+.cmp input{background:#fff!important;color:#141414!important}.tl{margin-top:22px}
 </style>
 <div class="modal" id="m-rep"><div class="panel rep"><button class="close" type="button" data-back>Back</button>
   <h2 id="rpT"></h2>
   <div class="stats" id="rpS"></div>
   <div class="plan"><h3>Your plan for 2027</h3><div class="cols" id="rpP"></div></div>
   <div class="gauge" id="rpG"></div>
-  <div class="lists2"><div class="ai"><h3 id="rpA1"></h3><ul id="rpA"></ul></div><div><h3 id="rpH1"></h3><ul id="rpH"></ul></div></div>
+  <div class="lists2 tl"><div class="ai"><h3 id="rpA1"></h3><ul id="rpA"></ul></div><div><h3 id="rpH1"></h3><ul id="rpH"></ul></div></div>
+  <button type="button" class="more" id="rpMore" hidden></button>
+  <div class="two" id="rpTwo1"><div id="rpHumW"><h3>What keeps a human in this job</h3><p class="sub">How much each part of the work matters here, from O*NET, the US government's job database.</p><div id="rpHum"></div></div>
+    <div><h3>Pay and demand</h3><div id="rpPay"></div></div></div>
+  <div class="two"><div><h3>Safer jobs that pay more</h3><p class="sub">Fewer AI days, higher median pay. Tap one to run it.</p><div id="rpSafe"></div></div>
+    <div><h3>Compare with another job</h3><div class="cmp"><input id="rpQ" type="text" placeholder="Type another job" autocomplete="off" aria-label="Compare with another job"><div id="rpSug"></div></div></div></div>
+  <p class="srcs">Sources: Anthropic Economic Index (Dec 2026), O*NET 31.1, BLS Employment Projections 2025–35, BLS median wages (May 2025).</p>
 </div></div>
 <div class="modal" id="m-pic"><div class="panel pic"><button class="close" type="button" data-back>Back</button>
   <h2>Your picture is ready</h2>
@@ -603,6 +626,27 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',e
 ['m-rep','m-pic'].forEach(id=>$(id).addEventListener('click',e=>{e.stopPropagation();if(e.target.id===id)shutM(id);const c=e.target.closest('button[data-c]');if(c){const r=DATA.find(x=>x.c===c.dataset.c);if(r){shutM(id);show(r)}}}));
 function planB(r){const g=r.c.slice(0,2);const pool=DATA.filter(x=>x.emp>=30000&&x.w&&x.c!==r.c&&x.d<=Math.max(8,r.d*.4));
   return pool.filter(x=>x.c.slice(0,2)===g&&x.w>=(r.w||0)*.8).sort((a,b)=>b.w-a.w)[0]||pool.filter(x=>x.w>=(r.w||0)).sort((a,b)=>a.d-b.d||b.w-a.w)[0]||pool.sort((a,b)=>b.w-a.w)[0]}
+let REP=null,repId=0;function loadRep(){return REP?Promise.resolve(REP):fetch('rep.json').then(x=>x.json()).then(j=>REP=j)}
+const HUMN=['Making the final call','Coming up with new ideas','Building trust with people','Caring for people','Leading and coordinating others','Physical work'];
+function imL(v){return v>=4?'Vital':v>=3.5?'Very important':v>=3?'Important':v>=2.5?'Somewhat important':'Minor'}
+function fillRep(r,o){const t=o.t||[],ai=t.filter(x=>x[1]),hu=t.filter(x=>!x[1]);
+  if(ai.length){const d=$('rpP').children[0];if(d)d.innerHTML=`<b>Hand this to AI first</b>${esc(cut(ai[0][0]))}`}
+  $('rpA1').textContent=t.length?`${ai.length} of ${t.length} tasks are already going to AI`:'Already going to AI';
+  $('rpH1').textContent=t.length?`${hu.length} still need${hu.length===1?'s':''} you`:'Still needs you';
+  const lim=matchMedia('(max-width:760px)').matches?5:8,draw=all=>{$('rpA').innerHTML=(all?ai:ai.slice(0,lim)).map(x=>`<li>${esc(x[0])}</li>`).join('')||'<li>None yet</li>';$('rpH').innerHTML=(all?hu:hu.slice(0,lim)).map(x=>`<li>${esc(x[0])}</li>`).join('')||'<li>None left</li>';
+    const hid=Math.max(0,ai.length-lim)+Math.max(0,hu.length-lim);$('rpMore').hidden=all||!hid;$('rpMore').textContent=`Show all ${t.length} tasks`};
+  draw(false);$('rpMore').onclick=e=>{e.stopPropagation();draw(true)};
+  if(o.h){$('rpHumW').hidden=false;$('rpHum').innerHTML=o.h.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="hb"><div>${HUMN[i]}<em>${imL(v)}</em></div><div class="bar"><i style="width:${Math.max(3,(v-1)/4*100).toFixed(1)}%"></i></div></div>`).join('')}else $('rpHumW').hidden=true;
+  const ALLW=50980,p=[];
+  if(r.w){const d=Math.round((r.w/ALLW-1)*100);p.push(`The middle earner in this job makes <b>${money(r.w)}</b> a year. That is <b>${Math.abs(d)}% ${d>=0?'more':'less'}</b> than the typical US worker (${money(ALLW)}).`);
+    if(r.d)p.push(`AI already covers <b>${r.d} of 250</b> workdays of 2027: <b>${money(r.m)}</b> of that pay.`);else p.push('AI covers none of the workdays in 2027 yet.')}
+  else p.push('BLS does not publish a median wage for this job.');
+  if(o.ch!=null){const c=o.ch;p.push(c<=-1?`Demand until 2035: <b>shrinking</b>. The government expects <b>${Math.abs(c)}% fewer</b> of these jobs.`:c>=1?`Demand until 2035: <b>growing</b>. The government expects <b>${c}% more</b> of these jobs.`:`Demand until 2035: <b>flat</b>. The government expects about the same number of these jobs.`)}
+  if(o.op!=null){const n=Math.round(o.op*1000);p.push(`About <b>${n.toLocaleString('en-US')}</b> of these jobs open up every year, counting people who retire or move to other work.`);
+    const st=$('rpS').children[4];if(st)st.querySelector('b').textContent=n.toLocaleString('en-US')}else{const st=$('rpS').children[4];if(st)st.querySelector('b').textContent='n/a'}
+  $('rpPay').innerHTML=p.map(x=>`<p>${x}</p>`).join('')}
+$('rpQ').addEventListener('input',e=>{const q=e.target.value.trim();$('rpSug').innerHTML=q.length<2?'':find(q).slice(0,6).map(x=>`<button type="button" data-c="${x.c}">${esc(x.t)}</button>`).join('')});
+$('rpQ').addEventListener('click',e=>e.stopPropagation());
 $('seeRep').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!CUR)return;const {r,endS}=CUR;
   $('rpT').textContent=`${r.t}: the full report`;
   const lvl=r.x>=.5?'Very high':r.x>=.3?'High':r.x>=.1?'Medium':'Low';
@@ -610,8 +654,12 @@ $('seeRep').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
   const pb=planB(r);
   $('rpP').innerHTML=`<div><b>Hand this to AI first</b>${esc(r.ai[0]?cut(r.ai[0]):('AI barely touches your tasks yet. Keep doing what you do.'))}</div><div><b>Get known for this</b>${esc(r.hu[0]?cut(r.hu[0]):('Every task shows some AI use. Be the one who checks the AI\'s work.'))}</div><div><b>Keep a plan B</b>${pb?`<button type="button" data-c="${pb.c}">${esc(pb.t)}</button>: ${money(pb.w)} median pay, ${pb.d} AI days.`:'No close match found.'}</div>`;
   $('rpG').innerHTML=`AI already does ${Math.round(r.x*100)}% of this job, weighted by how much each task matters<div class="bar"><i style="width:${(r.x*100).toFixed(1)}%"></i></div>`;
-  $('rpA1').textContent='Already going to AI';$('rpA').innerHTML=r.ai.map(t=>`<li>${esc(cut(t))}</li>`).join('')||'<li>None yet</li>';
-  $('rpH1').textContent='Still needs you';$('rpH').innerHTML=r.hu.map(t=>`<li>${esc(cut(t))}</li>`).join('')||'<li>None left</li>';
+  $('rpA1').textContent='Loading tasks...';$('rpA').innerHTML='';$('rpH1').textContent='';$('rpH').innerHTML='';$('rpMore').hidden=true;$('rpHum').innerHTML='';$('rpPay').innerHTML='';
+  const sf=DATA.filter(x=>x.c!==r.c&&x.emp>=30000&&x.w&&x.d<Math.max(10,r.d*.55)&&x.w>(r.w||0)).sort((a,b)=>(a.c.slice(0,2)===r.c.slice(0,2)?0:1)-(b.c.slice(0,2)===r.c.slice(0,2)?0:1)||a.d-b.d||b.w-a.w).slice(0,6);
+  $('rpSafe').innerHTML=sf.length?sf.map(x=>`<div class="sj"><button type="button" data-c="${x.c}">${esc(x.t)}</button><div><div class="bar"><i style="width:${Math.max(2,x.d/250*100).toFixed(1)}%"></i></div><small>${x.d} AI days</small></div><span>${money(x.w)}</span></div>`).join(''):'<p class="sub">This is already one of the safest jobs for its pay.</p>';
+  $('rpQ').value='';$('rpSug').innerHTML='';
+  const rs=$('rpS');rs.innerHTML=[[`${Math.round(r.x*100)}%`,'of the job AI already does'],[endS,'your 2027 ends'],[r.w?money(r.w):'n/a','median pay'],[r.emp?r.emp.toLocaleString('en-US'):'n/a','people in this job in the US'],['...','openings a year']].map(([a,b])=>`<div class="st"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
+  const myId=++repId;loadRep().then(R=>{if(myId!==repId)return;fillRep(r,R[r.c]||{})}).catch(()=>{$('rpA1').textContent='Could not load the task list.'});
   openM('m-rep')});
 function card(r,endS,keep){const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');
   x.fillStyle='#12081f';x.fillRect(0,0,1200,675);
