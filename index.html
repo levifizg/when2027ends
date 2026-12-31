@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does your 2027 end?</title>
+<meta name="claude:search" content="A one-screen calculator where you type your job and a tear-off 2027 desk calendar flips to the day your human work for the year runs out, with the rest of the year bursting into pixels as AI's share. Shows workdays and salary AI could already cover, tasks that still need you, and pop-up rankings of most and least exposed jobs. Built on Anthropic's observed job exposure data and US Bureau of Labor Statistics wages.">
+<style>
+@font-face{font-family:'Archivo Black';src:url(archivo-black.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(inter-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(inter-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(inter-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(inter-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(inter-800.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Silkscreen;src:url(silkscreen.woff2) format('woff2');font-display:block}
+:root{color-scheme:light;--bg:#ffffff;--ink:#141414;--red:#ff3b30;--yel:#ffe14d;--paper:#fffdf6;--soft:#5b5b5b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,.big{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:-.02em}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.glow{position:absolute;inset:-20%;z-index:0;background:
+ radial-gradient(40% 45% at 15% 20%,#b48cff 0%,rgba(180,140,255,0) 70%),
+ radial-gradient(38% 42% at 85% 25%,#ff8fc8 0%,rgba(255,143,200,0) 70%),
+ radial-gradient(45% 45% at 75% 85%,#c9a2ff 0%,rgba(201,162,255,0) 70%),
+ radial-gradient(40% 40% at 20% 85%,#ffb3d9 0%,rgba(255,179,217,0) 70%),
+ linear-gradient(135deg,#f3e9ff,#fff 50%,#ffe9f4);
+ filter:saturate(1.1);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(4%,-3%) rotate(8deg) scale(1.08)}100%{transform:translate(-4%,3%) rotate(-6deg) scale(1.04)}}
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.fade{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 44% 50% at 50% 52%,rgba(255,255,255,.82) 30%,rgba(255,255,255,0) 100%);pointer-events:none}
+header{position:relative;z-index:3;display:flex;justify-content:flex-end;gap:8px;padding:18px 22px;flex-wrap:wrap}
+header button{border:0;background:none;font-weight:800;font-size:15px;padding:10px 14px;border-radius:12px;cursor:pointer;color:var(--ink);min-height:44px}
+header button:hover{background:rgba(255,255,255,.6)}
+header button.dark{background:var(--ink);color:#fff}
+.center{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px 24px}
+.center h1{font-size:clamp(44px,8vw,104px)}
+.center h1 span{color:var(--red)}
+.center .sub{font-family:"Archivo Black";font-size:clamp(17px,2.2vw,26px);line-height:1.25;margin:16px 0 30px}
+.src{position:relative;z-index:2;padding-top:8px;text-align:center;font-size:13px;color:var(--soft);padding:0 16px 16px}
+@media(max-width:640px){header button:not(.dark){display:none}}
+</style>
+
+<style>
+.tag{background:#7b3cff;border:3px solid var(--ink);border-radius:22px;padding:14px;box-shadow:8px 8px 0 var(--ink);width:min(620px,100%);transform:rotate(-1.2deg)}
+.tag .t{color:#fff;font-family:"Archivo Black";font-size:clamp(26px,3.4vw,38px);line-height:1}
+.tag .s{color:#fff;font-weight:800;font-size:16px;margin:2px 0 12px}
+.box{display:flex;background:#fff;border:3px solid var(--ink);border-radius:13px;padding:6px;gap:6px;position:relative;text-align:left}
+.box input{flex:1;border:0;outline:0;font:800 clamp(20px,2.4vw,26px) Inter,sans-serif;padding:10px 12px;color:var(--ink);background:transparent}
+.box input::placeholder{color:#b3b3b3}
+.box button{border:0;background:var(--ink);color:#fff;font-weight:800;font-size:18px;padding:0 22px;border-radius:9px;cursor:pointer;min-height:54px}
+.sug{position:absolute;left:-3px;right:-3px;top:calc(100% + 8px);background:#fff;border:3px solid var(--ink);border-radius:12px;overflow:hidden;z-index:9;box-shadow:6px 6px 0 var(--ink)}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font-weight:600;font-size:16px;padding:12px 14px;cursor:pointer;min-height:44px;border-bottom:1px solid #eee}
+.sug button:hover,.sug button.on{background:var(--yel)}
+.most{font-weight:800;font-size:15px;margin:30px 0 10px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px}
+.chips button{border:2.5px solid var(--ink);background:var(--yel);font-weight:800;font-size:16px;padding:10px 16px;border-radius:12px;cursor:pointer;min-height:46px;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.chips button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.chips button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+</style>
+<main class="home">
+  <div class="glow" aria-hidden="true"></div><canvas id="bg" aria-hidden="true"></canvas><div class="fade"></div>
+  <header>
+    <button type="button" data-open="risk">Highest risk jobs</button>
+    <button type="button" data-open="safe">Safest jobs</button>
+    <button type="button" class="dark" data-open="where">Where to go in 2027</button>
+  </header>
+  <div class="center">
+    <h1>When does your<br>2027 <span>end?</span></h1>
+    <p class="sub">AI already does <span class="hl">149</span> of a programmer's 250 workdays.<br>They're done by May 26. When are you?</p>
+    <div class="tag">
+      <div class="t">HELLO</div><div class="s">my job is</div>
+      <form class="box" id="f" autocomplete="off">
+        <input id="q" placeholder="type it here" aria-label="Your job">
+        <button type="submit">Check</button>
+        <div class="sug" id="sug" hidden></div>
+      </form>
+    </div>
+    <div class="most">Most searched</div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="src">Real use of Claude at work: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex">Anthropic Economic Index</a>, Dec 2026. Time saved: <a href="https://www.anthropic.com/research/estimating-productivity-gains">Anthropic</a>. Median pay: <a href="https://www.bls.gov/oes/">US Bureau of Labor Statistics</a>, May 2025. <button type="button" data-open="how" style="border:0;background:none;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:inherit">How it's counted</button></div>
+</main>
+
+<style>
+.res{position:fixed;inset:0;z-index:20;background:radial-gradient(60% 60% at 0% 0%,#ece0ff,rgba(236,224,255,0) 70%),radial-gradient(60% 60% at 100% 100%,#ffe0f0,rgba(255,224,240,0) 70%),#fff;overflow:auto;opacity:0;pointer-events:none;transition:opacity .25s}
+.res.on{opacity:1;pointer-events:auto}
+.res .in{min-height:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:34px;align-items:center;max-width:1280px;margin:0 auto;padding:70px 28px 28px}
+.close{position:absolute;top:18px;right:22px;border:2.5px solid var(--ink);background:#fff;font-weight:800;font-size:15px;padding:0 16px;border-radius:12px;cursor:pointer;min-height:44px;box-shadow:3px 3px 0 var(--ink);z-index:2}
+.deskwrap{display:flex;flex-direction:column;align-items:center}
+#desk{width:100%;max-width:520px;aspect-ratio:1/1.05;display:block;image-rendering:pixelated}
+.count{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.pill{background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
+.pill.r{background:var(--red);color:#fff}
+.res h2{font-size:clamp(38px,5vw,72px);line-height:1}
+.res h2{margin-bottom:22px}
+.res .job{font-weight:800;font-size:16px;color:var(--soft);margin-bottom:8px}
+.res h2 em{font-style:normal;color:var(--red)}
+.res .lead{color:var(--soft);font-size:17px;margin:12px 0 20px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.fig{border:2.5px solid var(--ink);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--ink);background:#fff}
+.fig.y{background:var(--yel)}
+.fig .big{font-size:clamp(24px,2.6vw,38px);white-space:nowrap}
+.fig.r .big{color:var(--red)}
+.fig p{margin:6px 0 0;color:var(--soft);font-size:13px;line-height:1.35}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tk{border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px}
+.tk.a{background:#7b3cff;color:#fff}
+.tk.a li{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(255,255,255,.75);display:flex;justify-content:space-between;gap:10px}
+.tk.a li i{font-style:normal;text-decoration:none;background:#fff;color:#7b3cff;font-weight:800;font-size:11px;padding:2px 7px;border-radius:6px;align-self:center;flex:none}
+.tk li{font-size:15px!important}
+.tk h3{margin:0 0 6px;font:800 15px Inter,sans-serif}
+.tk ul{margin:0;padding:0;list-style:none}
+.tk li{padding:7px 0;border-top:1px solid rgba(0,0,0,.14);font-size:13.5px;line-height:1.4}
+.tk.a li{border-color:rgba(255,255,255,.3)}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.share a,.share button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;cursor:pointer;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.share a{background:var(--ink);color:#fff}
+.share button{background:#fff;color:var(--ink)}
+.share span{color:var(--soft);font-size:14px}
+@media(max-width:900px){.res .in{grid-template-columns:minmax(0,1fr);padding-top:66px}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.figs .fig:first-child{grid-column:1/-1}.tasks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.res2{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:44px;max-width:1440px;margin:0 auto;padding:40px 36px 30px;min-height:100%}
+.res2 .lc{display:flex;flex-direction:column;gap:22px}
+.res2 .lc h1{font-family:"Archivo Black";font-weight:400;font-size:clamp(30px,2.9vw,44px);line-height:1;letter-spacing:-.02em;margin:10px 0 0;color:#fff}
+.res2 .lc h1 span{color:var(--pink)}
+.rtag{background:#7b3cff;border:3px solid #000;border-radius:20px;padding:12px;box-shadow:7px 7px 0 #000;transform:rotate(-1.2deg);text-align:center}
+.rtag .t{color:#fff;font-family:"Archivo Black";font-size:28px;line-height:1}.rtag .s{color:#fff;font-weight:800;font-size:14px;margin:2px 0 10px}
+.rtag button{all:unset;display:block;box-sizing:border-box;width:100%;background:#fff;border:3px solid #000;border-radius:11px;padding:12px;font:800 22px Inter,sans-serif;color:#141414;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px}
+.links button{all:unset;cursor:pointer;color:#fff;font-weight:800;font-size:17px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;min-height:32px}
+.links button:hover{color:var(--pink)}
+.lc .share{flex-direction:column;align-items:flex-start;margin-top:4px}
+.lc .src2{margin-top:auto;font-size:13px;color:#c9b8e8}
+.lc .src2 a{color:#e6dcff}
+.rc{display:flex;flex-direction:column;min-width:0}
+#desk{width:100%;height:min(52vh,520px);display:block;image-rendering:pixelated}
+.said{text-align:right;margin-top:6px}
+.said .l1{font-family:"Archivo Black";font-size:clamp(24px,2.6vw,42px);line-height:1.05;color:#fff}
+.said .l2{font-weight:800;font-size:clamp(16px,1.5vw,21px);color:#e9e0ff;margin-top:8px}
+.said .l2 b{color:var(--pink)}
+.rule{height:3px;background:#fff;margin:22px 0 18px;opacity:.9}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px 28px}
+.cols3 h3{font-family:"Archivo Black";font-weight:400;font-size:22px;margin:0 0 10px;color:#fff}
+.cols3 ul{list-style:none;margin:0;padding:0}
+.cols3 li{font-size:16px;line-height:1.35;color:#e9e0ff;margin-bottom:12px}
+.cols3 .ai li{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:2px;color:#b9a8d6}
+.cols3 .sf li{display:flex;flex-direction:column;gap:2px;font-weight:800;color:#fff}
+.cols3 .sf li button{all:unset;cursor:pointer}
+.cols3 .sf li button:hover{color:var(--pink)}
+.cols3 .sf em{font-style:normal;color:#2ee6a8;white-space:nowrap}
+.res .close{z-index:3}
+@media(max-width:980px){.res2{grid-template-columns:minmax(0,1fr);padding-top:70px;gap:24px}.said{text-align:left}#desk{height:44vh}.res2 .lc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:start}.res2 .lc h1{grid-column:1/-1}.lc .src2{display:none}}
+@media(max-width:600px){.res2{display:flex!important;flex-direction:column;gap:18px!important}.res2 .lc,.res2 .rc{display:contents!important}#desk{order:1}.said{order:2}.lc .share{order:3;flex-direction:row!important;flex-wrap:wrap}.rule{order:4;margin:4px 0!important}.cols3{order:5}.rtag{order:6}.links{order:7}.res2 .lc h1{display:none}.res2{padding-top:64px}#desk{height:46vh}.center h1{font-size:40px}}
+</style>
+<section class="res" id="res" aria-hidden="true">
+  <button class="close" type="button" data-close>Try another job</button>
+  <div class="res2">
+    <div class="lc">
+      <h1>When does your<br>2027 <span>end?</span></h1>
+      <div class="rtag"><div class="t">HELLO</div><div class="s">my job is</div><button type="button" id="rtag" data-close></button></div>
+      <div class="links" id="rlinks"></div>
+      <div class="share">
+        <a id="seeRep" href="#" role="button">See the full report</a>
+        <button id="postRes" type="button">Post my result</button>
+      </div>
+      <div class="src2">Real use of Claude at work: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex">Anthropic Economic Index</a>, Dec 2026. Median pay: <a href="https://www.bls.gov/oes/">US Bureau of Labor Statistics</a>, 2025.</div>
+    </div>
+    <div class="rc">
+      <canvas id="desk" aria-label="A pixel worker whose AI share crumbles into the date"></canvas>
+      <div class="said">
+        <div class="l1" id="rt"></div>
+        <div class="l2" id="rl"></div>
+      </div>
+      <div class="rule"></div>
+      <div class="cols3">
+        <div class="ai"><h3>AI already does</h3><ul id="tai"></ul></div>
+        <div><h3>Still yours</h3><ul id="thu"></ul></div>
+        <div class="sf"><h3>Safer, and pays more</h3><ul id="rsf"></ul></div>
+      </div>
+      <div hidden><span id="rj"></span><span id="fd"></span><span id="fm"></span><span id="fmp"></span><span id="fe"></span><span id="pLeft"></span><span id="pAi"></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:30;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.on{opacity:1;pointer-events:auto}
+.panel{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:10px 10px 0 var(--ink);width:min(760px,100%);max-height:88vh;overflow:auto;padding:24px 24px 14px;position:relative}
+.panel h2{font-size:clamp(26px,3.4vw,40px);padding-right:110px}
+.panel .lead{color:var(--soft);font-weight:600;margin:8px 0 14px}
+.panel .close{top:20px;right:20px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;width:100%;border:0;border-bottom:1.5px dashed #ddd;background:none;text-align:left;padding:9px 0;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);min-height:44px}
+.row:last-child{border-bottom:0}
+.row:hover .nm{color:var(--red)}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:14px;border:2px solid var(--ink);border-radius:7px;overflow:hidden;background:#fff}
+.bar i{display:block;height:100%;background:var(--red)}
+.v{text-align:right;font-weight:800}
+.wtab .row{grid-template-columns:minmax(0,1fr) 7em 5em}
+.wtab .hd{font-size:12px;font-weight:800;color:var(--soft);cursor:default;min-height:28px}
+.lockwrap{position:relative}
+.locked .row.lk{filter:blur(6px);pointer-events:none;user-select:none}
+.locked .row.hide{display:none}
+.unlock{display:none;position:absolute;left:0;right:0;bottom:60px;justify-content:center}
+.locked .unlock{display:flex}
+.unlock button{border:2.5px solid var(--ink);background:var(--red);color:#fff;font-weight:800;font-size:18px;padding:0 26px;min-height:54px;border-radius:14px;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
+.fpanel{width:min(560px,100%);text-align:left}
+.fpanel h2{padding-right:100px}
+.fpanel p{color:var(--soft);font-weight:600;font-size:17px;margin:10px 0 20px}
+.fpanel a{display:inline-flex;align-items:center;min-height:54px;padding:0 26px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:18px;text-decoration:none;box-shadow:4px 4px 0 var(--red)}
+.fpanel small{display:block;margin-top:14px;color:var(--soft);font-size:13px}
+#m-follow{z-index:40}
+.how ol{padding-left:20px;margin:0 0 10px;font-size:15px;color:#333}
+.how li{margin-bottom:9px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 5.5em}.row .bar{grid-column:1/-1;order:3}.wtab .row{grid-template-columns:minmax(0,1fr) 5.5em 3.5em}.panel h2{padding-right:0;margin-top:44px}}
+</style>
+<div class="modal" id="m-risk"><div class="panel"><button class="close" type="button" data-close>Close</button><h2>Highest risk jobs</h2><p class="lead">Jobs with 50,000+ US workers where AI already covers the most workdays of 2027. Tap one to run it.</p><div id="rRisk"></div></div></div>
+<div class="modal" id="m-safe"><div class="panel"><button class="close" type="button" data-close>Close</button><h2>Safest jobs</h2><p class="lead">The biggest US jobs where AI covers almost none of 2027. Bars show how many people work them.</p><div id="rSafe"></div></div></div>
+<div class="modal" id="m-where"><div class="panel wtab"><button class="close" type="button" data-close>Close</button><h2>Where to go in 2027</h2><p class="lead">Jobs paying $90,000+ where AI covers 50 workdays of 2027 or fewer. The best paid, most human jobs left.</p><div class="lockwrap locked" id="wLock"><div id="rWhere"></div><div class="unlock"><button type="button" id="showAll">Show all 30 jobs</button></div></div></div></div>
+<div class="modal" id="m-follow"><div class="panel fpanel"><button class="close" type="button" id="fClose">Close</button><h2>One follow and you see it</h2><p>Follow @levifizg on X and come back here.</p><a id="fBtn" href="https://x.com/intent/follow?screen_name=levifizg" target="_blank" rel="noopener">Follow @levifizg</a><small>The full list opens as soon as you tap Follow.</small></div></div>
+
+<style>
+.rep{width:min(980px,100%)}
+.rep h2{font-size:clamp(28px,3.6vw,46px)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.st{border-top:3px solid var(--ink);padding-top:8px}
+.st b{display:block;font-family:"Archivo Black";font-size:clamp(20px,2.4vw,30px);line-height:1.1}
+.st span{font-size:13px;color:var(--soft);font-weight:600}
+.plan{background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:18px;padding:18px;box-shadow:6px 6px 0 var(--ink);margin-bottom:18px}
+.plan h3{margin:0 0 12px;font:800 18px Inter,sans-serif}
+.plan .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.plan .cols div{background:rgba(255,255,255,.14);border-radius:12px;padding:12px;font-size:14px;line-height:1.4}
+.plan .cols b{display:block;font-size:15px;margin-bottom:6px}
+.plan .cols button{all:unset;cursor:pointer;text-decoration:underline;font-weight:800}
+.lists2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lists2 h3{font:800 16px Inter,sans-serif;margin:0 0 6px}
+.lists2 li{padding:8px 0;border-top:1px dashed #ccc;font-size:14px;line-height:1.4;list-style:none}
+.lists2 ul{margin:0;padding:0}
+.lists2 .ai li::after{content:"AI";float:right;font-weight:800;color:var(--red);margin-left:10px}
+.gauge{margin:16px 0 4px;font-weight:800;font-size:14px}
+.gauge .bar{height:18px;margin-top:6px}
+.pic{width:min(680px,100%)}
+.pic img{display:block;width:100%;border:3px solid var(--ink);border-radius:14px;margin:14px 0;box-shadow:5px 5px 0 var(--ink)}
+.pic .share{margin-top:0}
+.pic small{display:block;color:var(--soft);font-size:13px;margin-top:10px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.plan .cols,.lists2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="modal" id="m-rep"><div class="panel rep"><button class="close" type="button" data-back>Back</button>
+  <h2 id="rpT"></h2>
+  <div class="stats" id="rpS"></div>
+  <div class="plan"><h3>Your plan for 2027</h3><div class="cols" id="rpP"></div></div>
+  <div class="gauge" id="rpG"></div>
+  <div class="lists2"><div class="ai"><h3 id="rpA1"></h3><ul id="rpA"></ul></div><div><h3 id="rpH1"></h3><ul id="rpH"></ul></div></div>
+</div></div>
+<div class="modal" id="m-pic"><div class="panel pic"><button class="close" type="button" data-back>Back</button>
+  <h2>Your picture is ready</h2>
+  <img id="picImg" alt="Your 2027 result card">
+  <div class="share"><a id="post" href="#" target="_blank" rel="noopener">Post on X</a><button id="copy" type="button">Copy text</button><span id="copied"></span></div>
+  <small>Long-press or right-click the picture to save it, then attach it to your post.</small>
+</div></div>
+<div class="modal" id="m-how"><div class="panel how"><button class="close" type="button" data-close>Close</button><h2>How it's counted</h2><ol>
+<li><b>Observed exposure</b> for 756 US jobs comes from Anthropic's Economic Index: the share of each job's tasks that already shows up being done in real Claude conversations, weighted by how much each task matters (December 2026 update).</li>
+<li><b>Time saved:</b> Anthropic estimated that AI cuts task time by about 80% on the tasks people bring to it.</li>
+<li><b>Workdays:</b> 2027 has 250 US workdays after weekends and 11 federal holidays.</li>
+<li><b>Days</b> = exposure × 80% × 250, taken from the end of the year. <b>Salary</b> = days ÷ 250 × the job's median annual wage (BLS, May 2025).</li>
+<li>This estimates work AI could already cover. It is not a forecast that anyone loses a job or pay: Anthropic's own research has found no clear rise in unemployment in the most exposed jobs so far.</li>
+</ol></div></div>
+
+<style id="night">
+:root{color-scheme:dark;--soft:#c9b8e8;--pink:#ff5fb0;--sh:#000}
+body{background:#12081f;color:#fff}
+.home{background:#12081f}
+.glow{background:
+ radial-gradient(38% 44% at 18% 30%,rgba(123,60,255,.55) 0%,rgba(123,60,255,0) 70%),
+ radial-gradient(34% 40% at 88% 12%,rgba(255,90,180,.42) 0%,rgba(255,90,180,0) 70%),
+ radial-gradient(42% 44% at 78% 88%,rgba(150,80,255,.45) 0%,rgba(150,80,255,0) 70%),
+ radial-gradient(36% 38% at 12% 92%,rgba(255,95,176,.3) 0%,rgba(255,95,176,0) 70%),
+ #12081f}
+.fade{background:radial-gradient(ellipse 44% 50% at 50% 52%,rgba(18,8,31,.78) 30%,rgba(18,8,31,0) 100%)}
+header button{color:#fff}
+header button:hover{background:rgba(255,255,255,.1)}
+header button.dark{background:#fff;color:#141414}
+.center h1 span{color:var(--pink)}
+.center .sub .hl{color:var(--pink)}
+.src a,.src button{color:#e6dcff!important}
+.tag{box-shadow:8px 8px 0 #000;border-color:#000}
+.chips button{color:#141414;border-color:#000;box-shadow:3px 3px 0 #000}
+.most{color:var(--soft)}
+.res{background:radial-gradient(50% 60% at 10% 20%,rgba(123,60,255,.45),rgba(123,60,255,0) 70%),radial-gradient(45% 55% at 95% 90%,rgba(255,90,180,.32),rgba(255,90,180,0) 70%),#12081f}
+.res h2{color:#fff}
+.res h2 em{color:var(--pink)}
+.close{color:#141414}
+.fig,.tk:not(.a),.pill:not(.r){color:#141414}
+.fig p{color:#5b5b5b}
+.tk:not(.a){background:#fff}
+.tk.a{border-color:#000}
+.share a{background:var(--pink);color:#141414;border-color:#000;box-shadow:3px 3px 0 #000}
+.share button{border-color:#000;box-shadow:3px 3px 0 #000}
+.panel{color:#141414;box-shadow:10px 10px 0 #000;--soft:#5b5b5b}
+.src{background:linear-gradient(rgba(18,8,31,0),#12081f 40%);padding-top:22px!important}
+.panel .lead{color:#5b5b5b}
+.modal{background:rgba(8,3,16,.6)}
+
+
+.panel{background:radial-gradient(60% 50% at 0% 0%,rgba(123,60,255,.45),rgba(123,60,255,0) 70%),radial-gradient(50% 50% at 100% 100%,rgba(255,90,180,.3),rgba(255,90,180,0) 70%),#1a0d2e!important;color:#fff!important;border-color:#000!important;--soft:#c9b8e8}
+.panel .close{background:#fff;color:#141414}
+.panel .lead{color:#c9b8e8!important}
+.row{color:#fff;border-bottom-color:rgba(255,255,255,.14)}
+.row:hover .nm{color:#ff5fb0}
+.bar{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+.bar i{background:linear-gradient(90deg,#7b3cff,#ff5fb0)}
+#rSafe .bar i{background:linear-gradient(90deg,#2ee6a8,#7be0ff)}
+.wtab .hd{color:#c9b8e8!important}
+.how ol{color:#e9e0ff}
+.fpanel a{background:#fff;color:#141414;box-shadow:4px 4px 0 #ff5fb0}
+.fpanel small,.pic small{color:#c9b8e8!important}
+.unlock button{background:linear-gradient(120deg,#7b3cff,#ff5fb0);border-color:#000;box-shadow:4px 4px 0 #000}
+.pic img{border-color:#000}
+.pic .share button{background:#fff;color:#141414}
+#m-rep .panel{background:radial-gradient(60% 50% at 0% 0%,rgba(123,60,255,.45),rgba(123,60,255,0) 70%),radial-gradient(50% 50% at 100% 100%,rgba(255,90,180,.3),rgba(255,90,180,0) 70%),#1a0d2e;color:#fff;border-color:#000}
+#m-rep .close{background:#fff;color:#141414}
+#m-rep .st{border-top-color:rgba(255,255,255,.35)}
+#m-rep .st span{color:#c9b8e8}
+#m-rep .st:first-child b{color:#ff5fb0}
+#m-rep .plan{background:linear-gradient(120deg,#7b3cff,#c35cff 60%,#ff5fb0);border-color:#000;box-shadow:6px 6px 0 #000}
+#m-rep .plan .cols div{background:rgba(255,255,255,.16)}
+#m-rep .gauge{color:#fff}
+#m-rep .bar{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.08)}
+#m-rep .bar i{background:linear-gradient(90deg,#7b3cff,#ff5fb0)}
+#m-rep .lists2 li{border-top-color:rgba(255,255,255,.18);color:#e9e0ff}
+#m-rep .lists2 .ai li{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}
+#m-rep .lists2 .ai li::after{color:#ff5fb0;text-decoration:none}
+#m-rep .plan .cols button{color:#fff}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MOL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const WD=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const HOL=['2027-01-01','2027-01-18','2027-02-15','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-10-11','2027-11-11','2027-11-25','2027-12-24'];
+const CALC='#7b3cff';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const days=[];
+for(let d=new Date(2027,0,1);d.getFullYear()===2027;d.setDate(d.getDate()+1)){
+  const w=d.getDay(),k=`2027-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(w>0&&w<6&&!HOL.includes(k))days.push(new Date(d));
+}
+const N=days.length;
+
+/* ---------- background: pixel office. People get their calendar flipped, pack a box and leave; a robot takes the seat ---------- */
+const bg=$('bg'),bx=bg.getContext('2d');
+let BW=0,BH=0,seats=[],walkers=[],bits=[],P=3;
+const SKIN=['#f2c9a0','#e0a878','#c68654','#8d5a35','#5e3a22'];
+const HAIR=['#2b1d14','#5a3a1e','#d9a441','#141414','#a8442a','#e8e2d0'];
+const SHIRT=['#ff3b30','#2f6bff','#ffe14d','#3bb273','#ff8fa3','#8f7aa8','#ff9a3c','#20c5c5'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function freeCell(x,y){const cx=Math.abs(x-BW/2)/(BW/2),cy=Math.abs(y-BH*.52)/(BH/2);return BW<700?(y<BH*.1):(cx>.58||cy>.92)}
+function person(){return{skin:pick(SKIN),hair:pick(HAIR),shirt:pick(SHIRT),style:Math.floor(Math.random()*3)}}
+function bgSize(){
+  const r=bg.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2);BW=r.width;BH=r.height;bg.width=BW*dp;bg.height=BH*dp;bx.setTransform(dp,0,0,dp,0,0);bx.imageSmoothingEnabled=false;
+  webInit();P=BW<700?2.5:3;const cw=P*30,ch=P*30;seats=[];walkers=[];
+  for(let y=ch*.7,row=0;y<BH+ch;y+=ch,row++)for(let x=(row%2?cw*.5:0)+cw*.5;x<BW+cw;x+=cw){
+    if(!freeCell(x,y))continue;
+    const robot=Math.random()<.25;
+    seats.push({x:Math.round(x),y:Math.round(y),who:robot?null:person(),robot,st:robot?'robot':'work',t:rnd(200,1400),flip:0,day:Math.floor(rnd(1,28)),ph:Math.random()*6});
+  }
+}
+function R(x,y,w,h,c){bx.fillStyle=c;bx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
+function desk(s){const p=P,x=s.x,y=s.y;
+  R(x-12*p,y+2*p,24*p,3*p,'#d9a066');R(x-12*p,y+5*p,24*p,1*p,'#a8743f');
+  R(x-11*p,y+6*p,1.5*p,7*p,'#5b4636');R(x+9.5*p,y+6*p,1.5*p,7*p,'#5b4636');
+  // laptop
+  R(x-4*p,y-3*p,8*p,5*p,'#3a3f4a');R(x-3.4*p,y-2.4*p,6.8*p,3.8*p,s.robot?'#9be8ff':'#cfe3ff');R(x-5*p,y+1.6*p,10*p,.8*p,'#2a2e36');
+  // tear-off calendar
+  const cx=x+7*p,cy=y-3*p;R(cx,cy,5*p,5*p,'#fff');R(cx,cy,5*p,1.6*p,'#ff3b30');bx.strokeStyle='#141414';bx.lineWidth=1;bx.strokeRect(cx+.5,cy+.5,5*p-1,5*p-1);
+  bx.fillStyle='#141414';bx.font=`800 ${2.6*p}px Inter,sans-serif`;bx.textAlign='center';bx.textBaseline='middle';bx.fillText(s.day,cx+2.5*p,cy+3.4*p);
+  if(s.flip>0){const k=s.flip;R(cx+k*2*p,cy-k*4*p,5*p,4*p,`rgba(255,255,255,${1-k})`)}
+}
+function seated(s,t){const p=P,x=s.x,y=s.y,w=s.who;const bob=Math.sin(t*.25+s.ph)>0?0:.5*p;
+  R(x-4*p,y-12*p,8*p,7*p,w.shirt);R(x-5*p,y-9*p,1.6*p,5*p,w.shirt);R(x+3.4*p,y-9*p,1.6*p,5*p,w.shirt);
+  R(x-5*p,y-4.5*p+bob,2*p,1.4*p,w.skin);R(x+3*p,y-4.5*p-bob+.5*p,2*p,1.4*p,w.skin);
+  R(x-3*p,y-19*p,6*p,6*p,w.skin);R(x-3.2*p,y-20*p,6.4*p,2.4*p,w.hair);if(w.style===1)R(x-3.4*p,y-19*p,1.2*p,4*p,w.hair);if(w.style===2)R(x-3.2*p,y-21*p,6.4*p,1.2*p,w.hair);
+  R(x-1.8*p,y-16.6*p,1*p,1*p,'#141414');R(x+.8*p,y-16.6*p,1*p,1*p,'#141414');
+}
+function robot(s,t){const p=P,x=s.x,y=s.y;const bob=Math.sin(t*.4+s.ph)>0?0:.5*p,blink=(Math.floor(t/90+s.ph)%9)===0;
+  R(x-4*p,y-12*p,8*p,7*p,'#9aa3ad');R(x-2*p,y-10.5*p,4*p,2*p,'#ff3b30');
+  R(x-5*p,y-4.5*p+bob,2*p,1.4*p,'#6c757f');R(x+3*p,y-4.5*p-bob+.5*p,2*p,1.4*p,'#6c757f');
+  R(x-3.5*p,y-19.5*p,7*p,6.5*p,'#c4ccd4');R(x-.4*p,y-22.5*p,.8*p,3*p,'#6c757f');R(x-1*p,y-23.5*p,2*p,1.4*p,'#ff3b30');
+  if(!blink){R(x-2.4*p,y-17.4*p,1.6*p,1.6*p,'#20c5ff');R(x+.8*p,y-17.4*p,1.6*p,1.6*p,'#20c5ff')}
+  R(x-1.6*p,y-14.8*p,3.2*p,.7*p,'#6c757f');
+}
+function walker(w,t){const p=P,x=w.x,y=w.y,s=Math.floor(t/8)%2;const c=w.who;
+  R(x-2.6*p,y-4*p,2*p,(s?4:3)*p,'#2b2f3a');R(x+.6*p,y-4*p,2*p,(s?3:4)*p,'#2b2f3a');
+  R(x-3.5*p,y-12*p,7*p,8*p,c.shirt);
+  R(x-3*p,y-19*p,6*p,6*p,c.skin);R(x-3.2*p,y-20*p,6.4*p,2.4*p,c.hair);
+  const dx=w.dir>0?1:-1;R(x+(dx>0?.8:-1.8)*p,y-16.6*p,1*p,1*p,'#141414');
+  // box with stuff
+  R(x-4.5*p,y-11*p,9*p,5*p,'#c98b4a');R(x-4.5*p,y-11*p,9*p,1*p,'#a8743f');R(x-2*p,y-13*p,2*p,2*p,'#3bb273');R(x+1*p,y-12.6*p,2.2*p,1.6*p,'#fff');
+}
+function burst(list,x,y,s,col,n){for(let i=0;i<n;i++)list.push({x:x+(Math.random()-.5)*s,y:y+(Math.random()-.5)*s,vx:(Math.random()-.5)*2.2,vy:-Math.random()*2.6-.4,l:1,sz:2+Math.random()*4,c:col[Math.floor(Math.random()*col.length)]})}
+let T=0;
+let nodes=[];
+function webInit(){nodes=[];const n=Math.round(BW*BH/14000);for(let i=0;i<n;i++)nodes.push({x:Math.random()*BW,y:Math.random()*BH,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25})}
+function web(){const L=BW<700?90:140;for(const a of nodes){if(!RM){a.x+=a.vx;a.y+=a.vy}if(a.x<0||a.x>BW)a.vx*=-1;if(a.y<0||a.y>BH)a.vy*=-1}
+  bx.lineWidth=1.3;for(let i=0;i<nodes.length;i++){const a=nodes[i];for(let j=i+1;j<nodes.length;j++){const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<L){bx.strokeStyle=`rgba(190,150,255,${(1-d/L)*.7})`;bx.beginPath();bx.moveTo(a.x,a.y);bx.lineTo(b.x,b.y);bx.stroke()}}}
+  for(const a of nodes){bx.fillStyle='rgba(210,180,255,.9)';bx.beginPath();bx.arc(a.x,a.y,1.8,0,7);bx.fill()}}
+function bgTick(){T++;bx.clearRect(0,0,BW,BH);web();
+  for(const s of seats){
+    if(!RM)s.t--;
+    if(s.st==='work'&&s.t<0){s.st='flip';s.t=70}
+    if(s.st==='flip'){if(T%4===0){s.day=s.day%28+1;s.flip=0.01}if(s.t<0){s.st='empty';s.t=rnd(60,160);walkers.push({x:s.x,y:s.y+13*P,who:s.who,dir:s.x<BW/2?-1:1});s.who=null;s.flip=0}}
+    if(s.st==='empty'&&s.t<0){s.st='robot';s.robot=true;s.t=rnd(700,1600);burst(bits,s.x,s.y-12*P,16*P,['#ff3b30','#141414','#9aa3ad','#20c5ff'],28)}
+    if(s.st==='robot'&&s.t<0){s.st='work';s.robot=false;s.who=person();s.t=rnd(600,1800);burst(bits,s.x,s.y-12*P,14*P,['#ffe14d','#ff8fa3','#fff'],18)}
+    if(s.flip>0){s.flip+=.08;if(s.flip>=1)s.flip=0}
+  }
+  // draw back to front
+  for(const s of seats){if(s.st==='robot')robot(s,T);else if(s.who)seated(s,T);desk(s)}
+  for(let i=walkers.length-1;i>=0;i--){const w=walkers[i];w.x+=w.dir*.9;walker(w,T);if(w.x<-40||w.x>BW+40)walkers.splice(i,1)}
+  for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.x+=b.vx;b.y+=b.vy;b.vy+=.05;b.l-=.015;if(b.l<=0){bits.splice(i,1);continue}bx.globalAlpha=b.l;bx.fillStyle=b.c;bx.fillRect(b.x,b.y,b.sz,b.sz)}
+  bx.globalAlpha=1;requestAnimationFrame(bgTick)}
+
+/* ---------- result hero: a pixel worker at a desk; the AI share of them crumbles and flies into the date ---------- */
+const dc=$('desk'),dx=dc.getContext('2d');let DW=0,DH=0;
+let cur=0,dbits=[],stamp=0,mode='idle',runId=0,S=5,OX=0,OY=0;
+const LW=72,LH=82,PF='Silkscreen,monospace';
+const pageCache=new Map();
+function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function crisp(c){const im=c.getImageData(0,0,c.canvas.width,c.canvas.height),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>110?255:0;c.putImageData(im,0,0)}
+function makePage(i,foot=true){const key=i+(foot?'':'n');if(pageCache.has(key))return pageCache.get(key);
+  const c=document.createElement('canvas');c.width=LW;c.height=LH;const x=c.getContext('2d');const d=days[i];
+  px(x,2,6,LW-4,LH-8,'#141414');px(x,4,8,LW-8,LH-12,'#fffdf6');px(x,4,LH-8,LW-8,2,'#efe6d0');
+  px(x,4,8,LW-8,18,CALC);px(x,4,26,LW-8,2,'#141414');px(x,4,8,LW-8,2,'#9a6bff');
+  for(let k=0;k<5;k++){const rx=10+k*12;px(x,rx,0,4,12,'#141414');px(x,rx+1,1,1,8,'#6b6b7a')}
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font=`8px ${PF}`;x.fillText(MOL[d.getMonth()],LW/2,18);
+  x.fillStyle='#141414';x.font=`32px ${PF}`;x.fillText(d.getDate(),LW/2+1,50);
+  if(foot){x.fillStyle='#7a6d9c';x.font=`8px ${PF}`;x.fillText(WD[d.getDay()].slice(0,3)+' 2027',LW/2,70)}
+  crisp(x);const out={c,data:x.getImageData(0,0,LW,LH).data};pageCache.set(key,out);return out}
+let stampC=null;
+function makeStamp(){if(stampC)return stampC;const c=document.createElement('canvas');c.width=92;c.height=24;const x=c.getContext('2d');
+  px(x,0,0,92,24,'#ff3b30');x.clearRect(2,2,88,20);x.fillStyle='#ff3b30';x.textAlign='center';x.textBaseline='middle';x.font=`8px ${PF}`;x.fillText('LAST DAY',46,8);x.fillText('YOU ARE NEEDED',46,17);crisp(x);return stampC=c}
+
+// scene in low-res pixels
+const SW=100,SH=104;
+const sceneC=document.createElement('canvas');sceneC.width=SW;sceneC.height=SH;const sx=sceneC.getContext('2d');
+const perC=document.createElement('canvas');perC.width=SW;perC.height=SH;const pxc=perC.getContext('2d',{willReadFrequently:true});
+let WHO={skin:'#e0a878',hair:'#2b1d14',shirt:'#2f6bff',style:0},removed=new Set(),flyers=[],dateOn=0,dateTxt='',datePix=[],stampAt=0,calDay=0;
+function deskSize(){const r=dc.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2);DW=r.width;DH=r.height;dc.width=DW*dp;dc.height=DH*dp;dx.setTransform(dp,0,0,dp,0,0);dx.imageSmoothingEnabled=false;
+  S=Math.max(3,Math.floor(Math.min(DW/SW,DH/SH)));OX=Math.round((DW-SW*S)/2);OY=Math.round((DH-SH*S)/2)}
+function drawPerson(t){pxc.clearRect(0,0,SW,SH);const w=WHO,c=pxc,bob=Math.floor(t/9)%2;
+  // torso
+  px(c,33,57,22,22,w.shirt);px(c,33,57,22,2,'rgba(255,255,255,.18)');px(c,42,57,4,5,'#fffdf6');
+  // arms reaching to laptop
+  px(c,27,62,6,15,w.shirt);px(c,55,62,6,15,w.shirt);px(c,27,75+bob,7,4,w.skin);px(c,54,75+(1-bob),7,4,w.skin);
+  // neck + head
+  px(c,40,52,8,6,w.skin);px(c,34,34,20,20,w.skin);
+  // hair
+  px(c,33,31,22,7,w.hair);if(w.style===1){px(c,33,31,4,16,w.hair);px(c,51,31,4,16,w.hair)}if(w.style===2)px(c,35,28,18,4,w.hair);
+  // face
+  px(c,38,42,3,3,'#141414');px(c,47,42,3,3,'#141414');px(c,41,49,6,1,'#9c5a3c');
+  for(const i of removed)c.clearRect(i%SW,(i/SW)|0,1,1)}
+function drawScene(){const c=sx;c.clearRect(0,0,SW,SH);
+  // chair back
+  px(c,30,60,28,26,'#3b2a55');px(c,30,60,28,2,'#5a4180');
+  // desk
+  px(c,8,79,84,5,'#d9a066');px(c,8,84,84,2,'#a8743f');px(c,12,86,4,18,'#5b4636');px(c,84,86,4,18,'#5b4636');
+  // laptop (back side faces us)
+  px(c,30,66,28,13,'#3a3f4a');px(c,32,68,24,9,'#4a5060');px(c,42,71,4,3,'#9be8ff');px(c,26,78,36,2,'#2a2e36');
+  // mini tear-off calendar on desk
+  px(c,68,63,20,16,'#141414');px(c,69,64,18,14,'#fffdf6');px(c,69,64,18,5,CALC);
+  for(let k=0;k<3;k++)px(c,71+k*6,61,2,4,'#141414');
+  const d=days[Math.min(calDay,N-1)];c.fillStyle='#141414';c.font=`8px ${PF}`;c.textAlign='center';c.textBaseline='middle';c.fillText(d.getDate(),78,73);
+  // mug
+  px(c,14,72,8,7,'#ff5fb0');px(c,22,74,2,3,'#ff5fb0');px(c,15,73,6,1,'#fff')}
+function datePixels(txt){const c=document.createElement('canvas');c.width=SW;c.height=30;const x=c.getContext('2d');x.fillStyle='#fff';x.font=`16px ${PF}`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,SW/2,15);crisp(x);
+  const d=x.getImageData(0,0,SW,30).data,out=[];for(let y=0;y<30;y++)for(let X=0;X<SW;X++)if(d[(y*SW+X)*4+3])out.push([X,y+8]);return out}
+let capC=null;function cap(){if(capC)return capC;const c=document.createElement('canvas');c.width=SW;c.height=18;const x=c.getContext('2d');x.fillStyle='#ff3b30';x.font=`8px ${PF}`;x.textAlign='center';x.textBaseline='middle';x.fillText('LAST DAY',SW/2,4);x.fillText('YOU ARE NEEDED',SW/2,12);crisp(x);return capC=c}
+function hex(c){if(c.startsWith('rgb'))return c.match(/\d+/g).slice(0,3).map(Number);return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
+function deskTick(now){
+  dx.clearRect(0,0,DW,DH);
+  const g=dx.createRadialGradient(DW/2,DH*.6,10,DW/2,DH*.6,Math.min(DW,DH)*.55);g.addColorStop(0,'rgba(123,60,255,.45)');g.addColorStop(1,'rgba(123,60,255,0)');dx.fillStyle=g;dx.fillRect(0,0,DW,DH);
+  drawScene();drawPerson(Math.floor((now||0)/16));
+  dx.drawImage(sceneC,OX,OY,SW*S,SH*S);dx.drawImage(perC,OX,OY,SW*S,SH*S);
+  // desk drawn again over the person's lap so they sit behind it
+  dx.drawImage(sceneC,0,66,SW,38,OX,OY+66*S,SW*S,38*S);
+  // flying pixels
+  const t=performance.now();let arrived=0;
+  for(const f of flyers){const k=Math.max(0,Math.min(1,(t-f.t0)/f.dur));if(k>=1)arrived++;
+    const e=k<.5?2*k*k:1-(-2*k+2)**2/2;const xx=f.sx+(f.tx-f.sx)*e+Math.sin(k*3.14)*f.cx,yy=f.sy+(f.ty-f.sy)*e-Math.sin(k*3.14)*f.cy;
+    const col=f.c.map((v,i)=>Math.round(v+([255,95,176][i]-v)*Math.min(1,k*1.3)));if(t<f.t0)continue;dx.fillStyle=`rgb(${col})`;dx.fillRect(OX+Math.round(xx*S),OY+Math.round(yy*S),S,S)}
+  // dust
+  for(let i=dbits.length-1;i>=0;i--){const b=dbits[i];b.x+=b.vx;b.y+=b.vy;b.vy+=.05;b.l-=b.d;if(b.l<=0){dbits.splice(i,1);continue}dx.globalAlpha=Math.min(1,b.l*1.4);dx.fillStyle=b.c;dx.fillRect(Math.round(b.x),Math.round(b.y),S,S)}
+  dx.globalAlpha=1;
+  if(dateOn&&!flyers.length){dx.fillStyle='#ff5fb0';for(const [X,Y] of datePix)dx.fillRect(OX+X*S,OY+Y*S,S,S)}
+  if(stamp>0){stamp=Math.min(1,stamp+.05);dx.globalAlpha=stamp;dx.drawImage(cap(),0,0,SW,18,OX,OY+Math.round((1-stamp)*-4)*S,SW*S,18*S);dx.globalAlpha=1}
+  requestAnimationFrame(deskTick)}
+function idle(){}
+function run(r){
+  const id=++runId;mode='run';stamp=0;dbits=[];flyers=[];removed=new Set();dateOn=0;calDay=0;cur=0;
+  WHO={skin:pick(SKIN),hair:pick(HAIR),shirt:pick(['#2f6bff','#3bb273','#ff9a3c','#20c5c5','#ff3b30','#ffe14d']),style:Math.floor(Math.random()*3)};
+  const keep=N-r.d,end=keep>0?days[keep-1]:days[N-1];
+  dateTxt=r.d?`${MO[end.getMonth()].toUpperCase()} ${end.getDate()}`:'DEC 31';datePix=datePixels(dateTxt);
+  $('pLeft').textContent=`${N} workdays yours`;$('pAi').hidden=true;
+  const total=Math.max(keep-1,0),dur=RM?0:Math.min(2200,400+total*9),t0=performance.now()+300;
+  function step(now){if(id!==runId)return;
+    const k=dur?Math.max(0,Math.min(1,(now-t0)/dur)):1;const want=Math.floor(total*k**1.5);
+    if(want>calDay&&Math.random()<.5)dbits.push({x:OX+78*S,y:OY+64*S,vx:(Math.random()-.5)*2,vy:-Math.random()*2.5,c:pick(['#fffdf6',CALC,'#141414']),l:1,d:.03});
+    calDay=want;cur=want;$('pLeft').textContent=`${N-want} workdays left`;
+    if(k<1){requestAnimationFrame(step);return}
+    calDay=Math.max(keep-1,0);
+    // crumble the AI share of the person, right side first
+    drawPerson(0);const d=pxc.getImageData(0,0,SW,SH).data,pp=[];
+    for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const o=(y*SW+x)*4;if(d[o+3])pp.push({i:y*SW+x,x,y,c:[d[o],d[o+1],d[o+2]],k:x+Math.random()*14})}
+    pp.sort((a,b)=>b.k-a.k);const take=r.d?Math.max(30,Math.round(pp.length*r.x)):0;const gone=pp.slice(0,take);
+    const T=performance.now()+150;
+    if(r.d){
+      const tg=[...datePix].sort(()=>Math.random()-.5),n=Math.max(gone.length,tg.length);
+      for(let q=0;q<n;q++){const s=gone[q%gone.length],tt=tg[q%tg.length];const delay=(q<gone.length?(gone.length-q)/gone.length:Math.random())*700;
+        flyers.push({sx:s.x,sy:s.y,tx:tt[0],ty:tt[1],cx:(Math.random()-.5)*30,cy:10+Math.random()*25,c:s.c,t0:T+delay,dur:900+Math.random()*500});
+        if(q<gone.length)setTimeout(()=>{if(id===runId)removed.add(s.i)},Math.max(0,T+delay-performance.now()))}
+      setTimeout(()=>{if(id!==runId)return;flyers=[];dateOn=1;stamp=.01;
+        for(let q=0;q<160;q++){const a=Math.random()*6.283,sp=1+Math.random()*3;dbits.push({x:OX+SW*S*(.2+Math.random()*.6),y:OY+16*S,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,c:pick(['#ff5fb0','#7b3cff','#fff']),l:1,d:.015})}
+        $('pLeft').textContent=`${keep} workdays yours`;$('pAi').textContent=`${r.d} days: AI's`;$('pAi').hidden=false;mode='done'},2400);
+    }else{dateOn=1;$('pLeft').textContent=`all ${N} workdays yours`;mode='done'}
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- data + search ---------- */
+let DATA=[],cand=[],sel=-1;
+const ALIAS={programmer:'15-1251',coder:'15-1251',developer:'15-1252','software engineer':'15-1252','software developer':'15-1252',nurse:'29-1141',teacher:'25-2021',accountant:'13-2011','customer service':'43-4051',support:'43-4051',lawyer:'23-1011',attorney:'23-1011',designer:'27-1024','graphic designer':'27-1024','truck driver':'53-3032',driver:'53-3032',trucker:'53-3032',cashier:'41-2011',marketing:'13-1161',marketer:'13-1161',writer:'27-3043',translator:'27-3091',secretary:'43-6014',assistant:'43-6014',receptionist:'43-4171',sales:'41-2031',doctor:'29-1216',physician:'29-1216',analyst:'13-2051','data scientist':'15-2051',hr:'13-1071',recruiter:'13-1071',cook:'35-2014',chef:'35-1011',electrician:'47-2111',plumber:'47-2152',mechanic:'49-3023',realtor:'41-9022','real estate':'41-9022',cop:'33-3051',police:'33-3051',journalist:'27-3023',editor:'27-3041',bookkeeper:'43-3031',paralegal:'23-2011',pharmacist:'29-1051',dentist:'29-1021',waiter:'35-3031',bartender:'35-3011',manager:'11-1021',ceo:'11-1011'};
+const CHIPS=[['Programmer','15-1251'],['Customer service','43-4051'],['Accountant','13-2011'],['Marketing','13-1161'],['Lawyer','23-1011'],['Designer','27-1024'],['Teacher','25-2021'],['Nurse','29-1141'],['Truck driver','53-3032']];
+$('chips').innerHTML=CHIPS.map(([l,c])=>`<button type="button" data-c="${c}">${l}</button>`).join('');
+function find(q){q=q.trim().toLowerCase();if(!q)return[];
+  const sc=r=>{const t=r.t.toLowerCase();if(ALIAS[q]===r.c)return 0;for(const k in ALIAS)if(q.length>2&&k.startsWith(q)&&ALIAS[k]===r.c)return .5;if(t.startsWith(q))return 1;if(t.split(/[\s,]+/).some(w=>w.startsWith(q)))return 2;if(t.includes(q))return 3;return 9};
+  return DATA.map(r=>[sc(r),r]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].emp-a[1].emp).slice(0,7).map(x=>x[1])}
+function sug(){cand=find($('q').value);sel=-1;if(!cand.length){$('sug').hidden=true;return}
+  $('sug').innerHTML=cand.map((r,i)=>`<button type="button" data-k="${i}">${esc(r.t)}</button>`).join('');$('sug').hidden=false}
+function short(t){return t.replace(/, Except.*$/,'').replace(/ and .*$/,'').replace(/s$/,'')}
+
+function cut(t){let s=t.replace(/\s*\(.*?\)/g,'').replace(/[.\s]+$/,'');if(s.length<=64)return s;const re=/,| to | in order | so that | using | including |;| for the | by /g;let m,best=-1;while((m=re.exec(s))){if(m.index>=34&&m.index<=64){best=m.index;break}}if(best>0)return s.slice(0,best);return s.slice(0,62).replace(/[,\s]+\S*$/,'')+'…'}
+let FE='';
+function countUp(r){const t0=performance.now()+ (RM?0:Math.min(2200,400+(N-r.d)*9)+300+(r.d?2300:0)),D=RM?1:900;$('fd').textContent='0';$('fm').textContent=r.m!=null?'$0':'n/a';
+  function f(now){const k=Math.max(0,Math.min(1,(now-t0)/D)),e=1-(1-k)**3;$('fd').textContent=Math.round(r.d*e);if(r.m!=null)$('fm').textContent=money(r.m*e);const c1=$('cu1'),c2=$('cu2');if(c1)c1.textContent=Math.round(r.d*e);if(c2&&r.m!=null)c2.textContent=money(r.m*e);$('fe').textContent=Math.round((N-r.d)*e);if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+function closeAll(){document.querySelectorAll('.modal.on,.res.on').forEach(m=>{m.classList.remove('on');m.setAttribute('aria-hidden','true')})}
+function show(r){
+  $('sug').hidden=true;$('q').value=r.t;closeAll();
+  $('res').classList.add('on');$('res').setAttribute('aria-hidden','false');$('res').scrollTop=0;
+  requestAnimationFrame(()=>{deskSize();run(r)});
+  const keep=N-r.d,end=keep>0?days[keep-1]:days[0];const endS=r.d===0?'Dec 31':`${MO[end.getMonth()]} ${end.getDate()}`;
+  $('rj').textContent=r.t;
+  $('rt').textContent=r.d?'is the last day of 2027 that needs you':'AI barely touches this job. All of 2027 is yours';
+  $('rl').innerHTML=r.d?`<b id="cu1">0</b> of your 250 workdays are AI's. That is <b id="cu2">${r.m!=null?'$0':'part'}</b> of a ${r.w?money(r.w):'n/a'} salary.`:`0 of your 250 workdays are AI's.`;
+  $('rtag').textContent=r.t;
+  $('rlinks').innerHTML=CHIPS.filter(([l,c])=>c!==r.c).slice(0,8).map(([l,c])=>`<button type="button" data-c="${c}">${l}</button>`).join('');
+  const sf=DATA.filter(x=>x.c!==r.c&&x.emp>=30000&&x.w&&x.d<Math.max(10,r.d*.55)&&x.w>(r.w||0)).sort((a,b)=>(a.c.slice(0,2)===r.c.slice(0,2)?0:1)-(b.c.slice(0,2)===r.c.slice(0,2)?0:1)||a.d-b.d||b.w-a.w).slice(0,3);
+  $('rsf').innerHTML=sf.length?sf.map(x=>`<li><button type="button" data-c="${x.c}">${esc(x.t)}</button><em>${x.d} days, ${money(x.w)}</em></li>`).join(''):'<li>You are already in one of the safest jobs.</li>';
+  countUp(r);
+  $('fmp').textContent=r.w?`of a ${money(r.w)} median salary pays for that work`:'no BLS median wage published for this job';
+  $('fe').textContent='';FE=endS;
+  $('tai').innerHTML=r.ai.length?r.ai.map(t=>`<li>${esc(cut(t))}</li>`).join(''):'<li style="text-decoration:none">AI barely shows up in this job yet.</li>';
+  $('thu').innerHTML=r.hu.length?r.hu.map(t=>`<li>${esc(cut(t))}</li>`).join(''):'<li>Every listed task already shows some AI use.</li>';
+  const txt=r.d?`My 2027 ends ${endS}. ${r.d} of my 250 workdays as a ${short(r.t).toLowerCase()} are work AI already does (${r.m!=null?money(r.m)+' of my salary':''}). When does yours end?`:`AI covers 0 of my 250 workdays in 2027 as a ${short(r.t).toLowerCase()}. When does yours end?`;
+  $('post').href='https://x.com/intent/post?text='+encodeURIComponent(txt);
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied'}catch(e){$('copied').textContent=txt}};
+  $('copied').textContent='';
+  CUR={r,endS,keep};
+
+}
+$('q').addEventListener('input',sug);
+$('q').addEventListener('keydown',e=>{const b=[...$('sug').querySelectorAll('button')];if(!b.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.classList.toggle('on',i===sel))}
+  if(e.key==='Escape')$('sug').hidden=true});
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(cand[+b.dataset.k])});
+$('f').addEventListener('submit',e=>{e.preventDefault();const r=sel>=0?cand[sel]:find($('q').value)[0];if(r)show(r)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=DATA.find(x=>x.c===b.dataset.c);if(r)show(r)});
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');if(o){closeAll();const m=$('m-'+o.dataset.open);m.classList.add('on');m.setAttribute('aria-hidden','false');return}
+  if(e.target.closest('[data-close]')||e.target.classList.contains('modal')){closeAll();return}
+  const b=e.target.closest('.modal button[data-c]');if(b){const r=DATA.find(x=>x.c===b.dataset.c);if(r)show(r)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+$('res').addEventListener('click',e=>{const b=e.target.closest('#rlinks button[data-c],#rsf button[data-c]');if(b){const r=DATA.find(x=>x.c===b.dataset.c);if(r)show(r)}});
+let CUR=null;
+function openM(id){const m=$(id);m.classList.add('on');m.setAttribute('aria-hidden','false');m.querySelector('.panel').scrollTop=0}
+function shutM(id){$(id).classList.remove('on')}
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.closest('.modal').classList.remove('on')}));
+['m-rep','m-pic'].forEach(id=>$(id).addEventListener('click',e=>{e.stopPropagation();if(e.target.id===id)shutM(id);const c=e.target.closest('button[data-c]');if(c){const r=DATA.find(x=>x.c===c.dataset.c);if(r){shutM(id);show(r)}}}));
+function planB(r){const g=r.c.slice(0,2);const pool=DATA.filter(x=>x.emp>=30000&&x.w&&x.c!==r.c&&x.d<=Math.max(8,r.d*.4));
+  return pool.filter(x=>x.c.slice(0,2)===g&&x.w>=(r.w||0)*.8).sort((a,b)=>b.w-a.w)[0]||pool.filter(x=>x.w>=(r.w||0)).sort((a,b)=>a.d-b.d||b.w-a.w)[0]||pool.sort((a,b)=>b.w-a.w)[0]}
+$('seeRep').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!CUR)return;const {r,endS}=CUR;
+  $('rpT').textContent=`${r.t}: the full report`;
+  const lvl=r.x>=.5?'Very high':r.x>=.3?'High':r.x>=.1?'Medium':'Low';
+  $('rpS').innerHTML=[[`${Math.round(r.x*100)}%`,'of the job AI already does'],[lvl,'AI exposure'],[r.w?money(r.w):'n/a','median pay'],[r.emp?r.emp.toLocaleString('en-US'):'n/a','people in this job in the US'],[endS,'your 2027 ends']].map(([a,b])=>`<div class="st"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
+  const pb=planB(r);
+  $('rpP').innerHTML=`<div><b>Hand this to AI first</b>${esc(r.ai[0]?cut(r.ai[0]):('AI barely touches your tasks yet. Keep doing what you do.'))}</div><div><b>Get known for this</b>${esc(r.hu[0]?cut(r.hu[0]):('Every task shows some AI use. Be the one who checks the AI\'s work.'))}</div><div><b>Keep a plan B</b>${pb?`<button type="button" data-c="${pb.c}">${esc(pb.t)}</button>: ${money(pb.w)} median pay, ${pb.d} AI days.`:'No close match found.'}</div>`;
+  $('rpG').innerHTML=`AI already does ${Math.round(r.x*100)}% of this job, weighted by how much each task matters<div class="bar"><i style="width:${(r.x*100).toFixed(1)}%"></i></div>`;
+  $('rpA1').textContent='Already going to AI';$('rpA').innerHTML=r.ai.map(t=>`<li>${esc(cut(t))}</li>`).join('')||'<li>None yet</li>';
+  $('rpH1').textContent='Still needs you';$('rpH').innerHTML=r.hu.map(t=>`<li>${esc(cut(t))}</li>`).join('')||'<li>None left</li>';
+  openM('m-rep')});
+function card(r,endS,keep){const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');
+  x.fillStyle='#12081f';x.fillRect(0,0,1200,675);
+  for(const [cx,cy,rr,col] of [[290,330,520,'123,60,255,.55'],[1100,80,420,'255,90,180,.45']]){const g=x.createRadialGradient(cx,cy,20,cx,cy,rr);g.addColorStop(0,`rgba(${col})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1200,675)}
+  const pts=[];for(let i=0;i<45;i++)pts.push([Math.random()*1200,Math.random()*675]);x.lineWidth=1.2;
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);if(d<150){x.strokeStyle=`rgba(190,150,255,${(1-d/150)*.6})`;x.beginPath();x.moveTo(...pts[i]);x.lineTo(...pts[j]);x.stroke()}}
+  for(const q of pts){x.fillStyle='rgba(210,180,255,.9)';x.beginPath();x.arc(q[0],q[1],2.2,0,7);x.fill()}
+  const K=5,cx0=120,cy0=110,pi=r.d?Math.max(keep-1,0):N-1;x.imageSmoothingEnabled=false;
+  const gl=x.createRadialGradient(cx0+LW*K/2,cy0+LH*K/2,10,cx0+LW*K/2,cy0+LH*K/2,330);gl.addColorStop(0,'rgba(123,60,255,.55)');gl.addColorStop(1,'rgba(123,60,255,0)');x.fillStyle=gl;x.fillRect(0,0,1200,675);
+  x.drawImage(makePage(pi,false).c,cx0,cy0,LW*K,LH*K);
+  x.save();x.translate(cx0+LW*K/2,cy0+71*K);x.rotate(-.045);const sk=K*.68;x.drawImage(makeStamp(),-46*sk,-12*sk,92*sk,24*sk);x.restore();
+  x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#fff';x.font='800 34px Inter,sans-serif';
+  const job=r.t.length>34?r.t.slice(0,32)+'…':r.t;x.fillText(job,580,170);
+  x.font='400 76px "Archivo Black",sans-serif';x.fillText('My 2027',580,262);x.fillStyle='#ff5fb0';x.fillText(r.d?`ends ${endS}`:'is all mine',580,345);
+  x.fillStyle='#fff';x.font='800 34px Inter,sans-serif';x.fillText(`${r.d} of 250 workdays: AI's`,580,425);
+  if(r.m!=null)x.fillText(`${money(r.m)} of my salary`,580,475);
+  x.font='700 24px Inter,sans-serif';x.fillStyle='rgba(220,200,255,.85)';x.fillText('When does yours end?  @levifizg',580,570);
+  x.font='600 18px Inter,sans-serif';x.fillText('Anthropic Economic Index + BLS wages',580,605);
+  return c.toDataURL('image/png')}
+$('postRes').addEventListener('click',e=>{e.stopPropagation();if(!CUR)return;$('picImg').src=card(CUR.r,CUR.endS,CUR.keep);openM('m-pic')});
+let unlocked=false;try{unlocked=localStorage.getItem('f27')==='1'}catch(e){}
+if(unlocked)$('wLock').classList.remove('locked');
+$('showAll').addEventListener('click',e=>{e.stopPropagation();$('m-follow').classList.add('on')});
+$('fClose').addEventListener('click',e=>{e.stopPropagation();$('m-follow').classList.remove('on')});
+$('m-follow').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='m-follow')$('m-follow').classList.remove('on')});
+$('fBtn').addEventListener('click',e=>{e.stopPropagation();setTimeout(()=>{$('wLock').classList.remove('locked');$('m-follow').classList.remove('on');try{localStorage.setItem('f27','1')}catch(e){}},600)});
+document.addEventListener('click',e=>{if(!e.target.closest('.tag'))$('sug').hidden=true});
+
+function rowsBar(list){return list.map(r=>`<button class="row" type="button" data-c="${r.c}"><span class="nm">${esc(r.t)}</span><span class="bar"><i style="width:${(r.d/N*100).toFixed(1)}%"></i></span><span class="v">${r.d} days</span></button>`).join('')}
+fetch('data.json').then(r=>r.json()).then(d=>{
+  DATA=d;
+  const big=d.filter(r=>r.emp>=50000&&r.w);
+  $('rRisk').innerHTML=rowsBar([...big].sort((a,b)=>b.d-a.d).slice(0,12));
+  $('rSafe').innerHTML=big.filter(r=>r.d<=2).sort((a,b)=>b.emp-a.emp).slice(0,10).map(r=>`<button class="row" type="button" data-c="${r.c}"><span class="nm">${esc(r.t)}</span><span class="bar"><i style="width:${(r.emp/39e5*100).toFixed(1)}%"></i></span><span class="v">${(r.emp/1e6).toFixed(1)}M people</span></button>`).join('');
+  const wh=big.filter(r=>r.w>=90000&&r.d<=50).sort((a,b)=>b.w-a.w).slice(0,30);
+  $('rWhere').innerHTML=`<div class="row hd"><span>Job</span><span>Median pay</span><span class="v">AI days</span></div>`+wh.map((r,i)=>`<button class="row${i>2?' lk':''}${i>8?' hide':''}" type="button" data-c="${r.c}"><span class="nm">${esc(r.t)}</span><span>${money(r.w)}</span><span class="v">${r.d}</span></button>`).join('');
+  $('showAll').textContent=`Show all ${wh.length} jobs`;
+});
+
+addEventListener('resize',()=>{bgSize();deskSize()});
+Promise.all([document.fonts.load('8px Silkscreen'),document.fonts.load('32px Silkscreen'),document.fonts.ready]).catch(()=>{}).then(()=>{pageCache.clear();stampC=null;capC=null;bgSize();bgTick();deskTick()});
+}
+</script>
+</body>
+</html>
